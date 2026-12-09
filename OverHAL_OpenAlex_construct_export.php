@@ -142,12 +142,35 @@ while ($cpt < ($numFound+1)) {
 		//Source OpenAlex
 		$chaine .= (isset($resOA->results[$i]->id)) ? expcsv($resOA->results[$i]->id).";" : ";";
 		//Type de notice
-			//Si primary_location->source = objet, c'est un article, sinon c'est une communication, même si type = article
-			if (is_object($resOA->results[$i]->primary_location->source)) {
-				$chaine .= (isset($resOA->results[$i]->type)) ? expcsv($resOA->results[$i]->type).";" : ";";
-			}else{
-				$chaine .= 'comm;';
+		$typeTest = '';
+		if (isset($resOA->results[$i]->type)) {
+			$testType = $resOA->results[$i]->type;
+			switch ($testType) {
+				case 'article':
+				case 'book-review':
+				case 'data-paper':
+				case 'editorial':
+				case 'letter':
+					$typeTest = 'article';//ART
+					break;
+				case 'book':
+					$typeTest = 'book';//OUV
+					break;
+				case 'book-chapter':
+					$typeTest = 'book-chapter';//COUV
+					break;
+				case 'conference-paper':
+					$typeTest = 'conference-paper';//COMM
+					break;
+				case 'other':
+					$typeTest = 'other';
+					break;
+				default:
+					$typeTest = '';
+					break;
 			}
+		}
+		$chaine .= $typeTest.";";
 		//DOI
 		$chaine .= (isset($resOA->results[$i]->doi)) ? expcsv(str_replace('https://doi.org/', '', $resOA->results[$i]->doi)).";" : ";";
 		//PMID
